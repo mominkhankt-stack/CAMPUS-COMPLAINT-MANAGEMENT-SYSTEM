@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Complaint Management System</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 15px; background: #f7f9fc; color: #222; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #004aad; padding-bottom: 10px; margin-bottom: 20px; }
+        h1 { margin: 0; font-size: 1.5rem; color: #004aad; }
+        .btn { background: #004aad; color: white; padding: 8px 14px; text-decoration: none; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+        .btn:hover { background: #003580; }
+        .card { background: white; padding: 20px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 25px; }
+        label { display: block; margin-top: 10px; font-weight: bold; font-size: 0.9rem; }
+        input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .flash { padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .flash.success { background: #d4edda; color: #155724; }
+        .flash.error { background: #f8d7da; color: #721c24; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 0.9rem; }
+        th { background: #004aad; color: white; }
+        .status { padding: 3px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
+        .Pending { background: #fff3cd; color: #856404; }
+        .In-Progress { background: #cce5ff; color: #004085; }
+        .Resolved { background: #d4edda; color: #155724; }
+        .search-bar { display: flex; gap: 10px; margin-bottom: 15px; }
+        .search-bar input { margin-top: 0; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Campus Complaint Management System</h1>
+    <a href="{{ url_for('login') }}" class="btn">Admin Login</a>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+{% endwith %}
+
+<div class="card">
+    <h2>Submit a Complaint</h2>
+    <form action="{{ url_for('submit_complaint') }}" method="POST">
+        <label for="student_name">Student Name or ID</label>
+        <input type="text" id="student_name" name="student_name" placeholder="e.g., Ali Khan / DS120252001" required>
+
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+            <option value="Classroom">Classroom</option>
+            <option value="Laboratory">Laboratory</option>
+            <option value="Cleanliness">Cleanliness</option>
+            <option value="IT Facility">IT Facility</option>
+        </select>
+
+        <label for="subject">Subject</label>
+        <input type="text" id="subject" name="subject" placeholder="e.g., Projector not turning on in Room 4" required>
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" placeholder="Provide brief details about the issue..." required></textarea>
+
+        <button type="submit" class="btn" style="margin-top: 15px;">Submit Complaint</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Submitted Complaints</h2>
+    <form action="{{ url_for('index') }}" method="GET" class="search-bar">
+        <input type="text" name="search_id" placeholder="Search by Complaint ID (e.g., 1)" value="{{ search_id }}">
+        <button type="submit" class="btn">Search</button>
+        {% if search_id %}
+            <a href="{{ url_for('index') }}" class="btn" style="background: #6c757d;">Reset</a>
+        {% endif %}
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Category</th>
+                <th>Subject</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in complaints %}
+            <tr>
+                <td>#{{ c['id'] }}</td>
+                <td>{{ c['category'] }}</td>
+                <td>{{ c['subject'] }}</td>
+                <td>{{ c['created_at'] }}</td>
+                <td><span class="status {{ c['status'].replace(' ', '-') }}">{{ c['status'] }}</span></td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center;">No complaints found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Campus Complaints</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 30px auto; padding: 0 15px; background: #f7f9fc; color: #222; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #004aad; padding-bottom: 10px; margin-bottom: 20px; }
+        h1 { margin: 0; font-size: 1.5rem; color: #004aad; }
+        .btn { background: #004aad; color: white; padding: 6px 12px; text-decoration: none; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; }
+        .btn-logout { background: #dc3545; }
+        .card { background: white; padding: 20px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+        .flash.success { background: #d4edda; color: #155724; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 0.9rem; vertical-align: top; }
+        th { background: #004aad; color: white; }
+        select { padding: 5px; border-radius: 4px; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Admin Dashboard — Manage Complaints</h1>
+    <a href="{{ url_for('logout') }}" class="btn btn-logout">Logout</a>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+{% endwith %}
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Student</th>
+                <th>Category</th>
+                <th>Subject & Description</th>
+                <th>Date</th>
+                <th>Update Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in complaints %}
+            <tr>
+                <td>#{{ c['id'] }}</td>
+                <td>{{ c['student_name'] }}</td>
+                <td>{{ c['category'] }}</td>
+                <td>
+                    <strong>{{ c['subject'] }}</strong><br>
+                    <small>{{ c['description'] }}</small>
+                </td>
+                <td>{{ c['created_at'] }}</td>
+                <td>
+                    <form action="{{ url_for('update_status', complaint_id=c['id']) }}" method="POST" style="display: flex; gap: 6px;">
+                        <select name="status">
+                            <option value="Pending" {% if c['status'] == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="In Progress" {% if c['status'] == 'In Progress' %}selected{% endif %}>In Progress</option>
+                            <option value="Resolved" {% if c['status'] == 'Resolved' %}selected{% endif %}>Resolved</option>
+                        </select>
+                        <button type="submit" class="btn">Save</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center;">No complaints submitted yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
